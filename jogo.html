@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Clicker dos Bichinhos — Tucano Descolado</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --accent:#7c3aed;
+    --muted:#9aa4b2;
+    --glass: rgba(255,255,255,0.04);
+    --success:#10b981;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{margin:0; background:linear-gradient(180deg,#071026 0%, #081425 60%); color:#e6eef6; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+  .app{width:100%; max-width:1100px; display:grid; grid-template-columns:1fr 380px; gap:20px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); padding:18px; border-radius:12px; box-shadow:0 6px 30px rgba(2,6,23,0.6);}
+  .left{display:flex; flex-direction:column; gap:16px;}
+  .top-row{display:flex; justify-content:space-between; gap:12px; align-items:center;}
+  .stats{display:flex; gap:12px; align-items:center;}
+  .stat{background:var(--glass); padding:10px 12px; border-radius:10px; color:var(--muted); font-size:14px;}
+  .stat strong{display:block; color:#fff; font-size:16px;}
+  h1{margin:0; font-size:20px;}
+  .click-area{display:flex; gap:14px; align-items:center; justify-content:center; padding:24px; border-radius:12px; background:linear-gradient(180deg, rgba(124,58,237,0.08), rgba(124,58,237,0.02)); border:1px solid rgba(124,58,237,0.12);}
+  .big-btn{background:linear-gradient(180deg,#8b5cf6,#6d28d9); color:white; border:none; padding:28px 36px; border-radius:14px; font-size:22px; cursor:pointer; box-shadow:0 10px 30px rgba(109,40,217,0.25); transition:transform .08s ease, box-shadow .08s ease;}
+  .big-btn:active{transform:scale(.98); box-shadow:0 6px 18px rgba(109,40,217,0.18);}
+  .progress-wrap{width:100%; max-width:520px; display:flex; gap:12px; align-items:center;}
+  .progress{background:rgba(255,255,255,0.04); height:14px; border-radius:12px; overflow:hidden; flex:1;}
+  .progress > i{display:block; height:100%; background:linear-gradient(90deg,#34d399,#10b981); width:0%; transition:width .25s;}
+  .small{font-size:13px; color:var(--muted); text-align:center;}
+  .shop .buy-btn{background:#0ea5a9; border:none; padding:10px 12px; border-radius:10px; color:#032; font-weight:700; cursor:pointer;}
+  .pets-list{display:flex; flex-direction:column; gap:8px; max-height:360px; overflow:auto; padding-right:6px;}
+  .pet-row{display:flex; gap:12px; align-items:center; padding:8px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.015)); border:1px solid rgba(255,255,255,0.02);}
+  .pet-ico{width:56px; height:56px; border-radius:10px; background:rgba(255,255,255,0.03); display:flex; align-items:center; justify-content:center; font-size:28px;}
+  .pet-meta{flex:1;}
+  .pet-meta b{display:block; color:#fff; font-size:15px;}
+  .pet-meta small{color:var(--muted); font-size:12px;}
+  .rarity-common{color:#9ca3ff;}
+  .rarity-uncommon{color:#34d399;}
+  .rarity-rare{color:#f59e0b;}
+  .rarity-epic{color:#f472b6;}
+  .rarity-legendary{color:#ffd700;}
+  .footer-note{font-size:12px; color:var(--muted); text-align:center; margin-top:10px;}
+  .reset-btn{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03); padding:8px 10px; border-radius:10px; cursor:pointer;}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="card left">
+      <div class="top-row">
+        <div>
+          <h1>Clicker dos Bichinhos</h1>
+          <div class="small">Clique para ganhar moedas. A cada <strong>100 cliques</strong> seu clique melhora!</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="mini">Moedas</span><strong id="coins">0</strong></div>
+          <div class="stat"><span class="mini">MPS</span><strong id="mps">0</strong></div>
+          <div class="stat"><span class="mini">Clique</span><strong id="clickPower">1</strong></div>
+        </div>
+      </div>
+
+      <div class="click-area">
+        <button id="clickBtn" class="big-btn">CLIQUE!</button>
+        <div style="width:320px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div class="small">Progresso para melhorar clique</div>
+            <div class="mini"><span id="clickCounterText">0</span>/100</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress"><i id="progressBar"></i></div>
+          </div>
+          <div class="footer-note">Quando bater 100 cliques, seu <strong>poder de clique</strong> aumenta em 1 automaticamente.</div>
+        </div>
+      </div>
+
+      <div class="card shop" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div><strong>Loja de Bichinhos</strong><div class="small">Cada bichinho custa <strong>200</strong> moedas.</div></div>
+          <button id="buyPetBtn" class="buy-btn">Comprar (200)</button>
+          <button id="resetBtn" class="reset-btn">Reset</button>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="pets-list" id="petsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card right">
+      <h2>Todos os Bichinhos</h2>
+      <div class="pets-list" id="allPetsList"></div>
+    </div>
+  </div>
+
+<script>
+const SAVE_KEY = 'clicker_bichinhos_v3';
+const COST_PET = 200;
+
+let state = {
+  coins: 0,
+  clickPower: 1,
+  clickCounter: 0,
+  pets: [],
+  lastTick: Date.now()
+};
+
+const PET_POOL = [
+  {id:'gato', name:'Gato Marmota', emoji:'🐱', rarity:'common', mps:1, weight:20},
+  {id:'passaro', name:'Pássaro Barulhento', emoji:'🐦', rarity:'common', mps:1, weight:20},
+  {id:'coelho', name:'Coelho Fofinho', emoji:'🐰', rarity:'common', mps:2, weight:15},
+  {id:'cachorro', name:'Cachorro Alegre', emoji:'🐶', rarity:'common', mps:2, weight:15},
+  {id:'hamster', name:'Hamster Bolado', emoji:'🐹', rarity:'common', mps:3, weight:10},
+  {id:'peixe', name:'Peixe Dourado', emoji:'🐠', rarity:'common', mps:3, weight:10},
+  {id:'raposa', name:'Raposa Veloz', emoji:'🦊', rarity:'rare', mps:8, weight:8},
+  {id:'tartaruga', name:'Tartaruga Zen', emoji:'🐢', rarity:'rare', mps:10, weight:6},
+  {id:'pinguim', name:'Pinguim Dançarino', emoji:'🐧', rarity:'rare', mps:12, weight:5},
+  {id:'polvo', name:'Polvo Nerd', emoji:'🐙', rarity:'rare', mps:14, weight:4},
+  {id:'panda', name:'Panda Fofo', emoji:'🐼', rarity:'rare', mps:16, weight:4},
+  {id:'cavalo', name:'Cavalo Veloz', emoji:'🐴', rarity:'rare', mps:18, weight:3},
+  {id:'leao', name:'Leão Bravo', emoji:'🦁', rarity:'epic', mps:25, weight:2.5},
+  {id:'tigre', name:'Tigre Real', emoji:'🐯', rarity:'epic', mps:28, weight:2},
+  {id:'urso', name:'Urso Dorminhoco', emoji:'🐻', rarity:'epic', mps:30, weight:1.8},
+  {id:'lobo', name:'Lobo Solitário', emoji:'🐺', rarity:'epic', mps:35, weight:1.5},
+  {id:'golfinho', name:'Golfinho Feliz', emoji:'🐬', rarity:'epic', mps:38, weight:1.3},
+  {id:'coruja', name:'Coruja Sábia', emoji:'🦉', rarity:'epic', mps:42, weight:1},
+  {id:'dragao', name:'Dragão do Norte', emoji:'🐉', rarity:'legendary', mps:60, weight:0.9},
+  {id:'fenix', name:'Fênix Flamejante', emoji:'🔥', rarity:'legendary', mps:70, weight:0.8},
+  {id:'unicornio', name:'Unicórnio Mágico', emoji:'🦄', rarity:'legendary', mps:80, weight:0.7},
+  {id:'elefante', name:'Elefante Gostoso', emoji:'🐘', rarity:'legendary', mps:100, weight:0.5},
+  {id:'dinossauro', name:'Dinossauro Legal', emoji:'🦖', rarity:'legendary', mps:110, weight:0.4},
+  {id:'tucano', name:'Tucano Descolado', emoji:'🦜', rarity:'legendary', mps:120, weight:0.2},
+  {id:'macaco', name:'Macaco Engraçado', emoji:'🐵', rarity:'common', mps:2, weight:10},
+  {id:'rato', name:'Rato Curioso', emoji:'🐭', rarity:'common', mps:1, weight:12},
+  {id:'cobra', name:'Cobra Misteriosa', emoji:'🐍', rarity:'rare', mps:10, weight:4},
+  {id:'ursoPolar', name:'Urso Polar Gelado', emoji:'🐻‍❄️', rarity:'epic', mps:32, weight:2},
+  {id:'lula', name:'Lula Colorida', emoji:'🦑', rarity:'rare', mps:15, weight:4},
+  {id:'camaleao', name:'Camaleão Invisível', emoji:'🦎', rarity:'epic', mps:27, weight:3}
+];
+
+// utilidades
+function save(){localStorage.setItem(SAVE_KEY, JSON.stringify(state));}
+function load(){const d=localStorage.getItem(SAVE_KEY);if(d)Object.assign(state,JSON.parse(d));}
+function randWeighted(list){let t=list.reduce((s,i)=>s+i.weight,0),r=Math.random()*t;for(let i of list){if((r-=i.weight)<=0)return i;}return list[list.length-1];}
+function calcMPS(){return state.pets.reduce((s,p)=>s+(p.mps||0),0);}
+
+// DOM refs
+const coins=document.getElementById('coins'),mps=document.getElementById('mps'),clickP=document.getElementById('clickPower');
+const progress=document.getElementById('progressBar'),clickCount=document.getElementById('clickCounterText');
+const petsList=document.getElementById('petsList'),allPetsList=document.getElementById('allPetsList');
+
+function render(){
+  coins.textContent=Math.floor(state.coins);
+  mps.textContent=calcMPS();
+  clickP.textContent=state.clickPower;
+  clickCount.textContent=state.clickCounter;
+  progress.style.width=(state.clickCounter)+'%';
+  petsList.innerHTML=state.pets.length?state.pets.map(p=>`
+  <div class="pet-row"><div class="pet-ico">${p.emoji}</div><div class="pet-meta"><b>${p.name} <span class="rarity-${p.rarity}">[${p.rarity.toUpperCase()}]</span></b><small>+${p.mps} moedas/s</small></div></div>`).join('')
+  :'<div class="small">Nenhum bichinho ainda.</div>';
+  allPetsList.innerHTML=PET_POOL.map(p=>`
+  <div class="pet-row"><div class="pet-ico">${p.emoji}</div><div class="pet-meta"><b>${p.name} <span class="rarity-${p.rarity}">[${p.rarity.toUpperCase()}]</span></b><small>${p.mps} moedas/s</small></div></div>`).join('');
+}
+
+document.getElementById('clickBtn').onclick=()=>{
+  state.coins+=state.clickPower;
+  state.clickCounter++;
+  if(state.clickCounter>=100){
+    state.clickCounter=0;
+    state.clickPower++;
+    alert("🔥 Seu poder de clique aumentou para "+state.clickPower+"!");
+  }
+  render();save();
+};
+document.getElementById('buyPetBtn').onclick=()=>{
+  if(state.coins<COST_PET)return alert("Moedas insuficientes!");
+  state.coins-=COST_PET;
+  const pet=randWeighted(PET_POOL);
+  state.pets.push({...pet,uid:Date.now()+Math.random()});
+  alert(`🎉 Você ganhou: ${pet.name} ${pet.emoji}!`);
+  render();save();
+};
+document.getElementById('resetBtn').onclick=()=>{
+  if(confirm("Resetar tudo?")){
+    state={coins:0,clickPower:1,clickCounter:0,pets:[],lastTick:Date.now()};
+    save();render();
+  }
+};
+
+function tick(){
+  const now=Date.now(),dt=(now-state.lastTick)/1000;
+  state.lastTick=now;
+  state.coins+=calcMPS()*dt;
+  render();save();
+}
+setInterval(tick,1000);
+
+load();render();
+</script>
+</body>
+</html>
